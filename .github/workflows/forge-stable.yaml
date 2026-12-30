@@ -201,29 +201,6 @@ jobs:
           echo "BRANCH_HASH=$(echo -n "${{ steps.determine-test-branch.outputs.BRANCH }}" | sha256sum | cut -c1-10)" >> $GITHUB_OUTPUT
 
       # actions/get-latest-docker-image-tag requires docker utilities and having authenticated to internal docker image registries
-      - uses: aptos-labs/aptos-core/.github/actions/docker-setup@main
-        id: docker-setup
-        with:
-          GCP_WORKLOAD_IDENTITY_PROVIDER: ${{ secrets.GCP_WORKLOAD_IDENTITY_PROVIDER }}
-          GCP_SERVICE_ACCOUNT_EMAIL: ${{ secrets.GCP_SERVICE_ACCOUNT_EMAIL }}
-          EXPORT_GCP_PROJECT_VARIABLES: "false"
-          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
-          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
-          AWS_DOCKER_ARTIFACT_REPO: ${{ secrets.AWS_DOCKER_ARTIFACT_REPO }}
-          GIT_CREDENTIALS: ${{ secrets.GIT_CREDENTIALS }}
-
-      - uses: aptos-labs/aptos-core/.github/actions/get-latest-docker-image-tag@main
-        id: get-docker-image-tag
-        with:
-          branch: ${{ steps.determine-test-branch.outputs.BRANCH }}
-          variants: ${{ needs.generate-matrix.outputs.imageVariants }}
-
-      - uses: aptos-labs/aptos-core/.github/actions/determine-or-use-target-branch-and-get-last-released-image@main
-        id: get-last-released-image-tag-for-compat-test
-        with:
-          base-branch: ${{ steps.determine-test-branch.outputs.BRANCH }}
-          variants: ${{ needs.generate-matrix.outputs.imageVariants }}
-
       - name: Write summary
         run: |
           IMAGE_TAG=${{ steps.get-docker-image-tag.outputs.IMAGE_TAG }}
